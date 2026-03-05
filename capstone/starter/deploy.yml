@@ -1,0 +1,12 @@
+---
+# TODO: Implement rolling update deployment
+# Hint: Use serial, pre_tasks (drain), tasks (deploy), post_tasks (re-enable)
+
+- name: Rolling Update Deployment
+  hosts: webservers
+  become: yes
+  serial: 1
+  tasks:
+    - name: TODO - Implement your rolling update
+      debug:
+        msg: "Replace this with your deployment tasks"

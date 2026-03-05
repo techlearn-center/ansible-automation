@@ -1,0 +1,70 @@
+# Ansible Lab Environment
+# This creates 1 control node + 3 managed nodes for hands-on practice
+# Usage: docker compose up -d
+
+version: "3.8"
+
+services:
+  # ─── CONTROL NODE ─────────────────────────────────────────
+  # This is where you run Ansible commands from
+  control-node:
+    build:
+      context: .
+      dockerfile: dockerfiles/control-node.Dockerfile
+    container_name: control-node
+    hostname: control-node
+    volumes:
+      - ./modules:/home/ansible/modules
+      - ./capstone:/home/ansible/capstone
+      - ./scripts:/home/ansible/scripts
+    networks:
+      ansible-lab:
+        ipv4_address: 172.20.0.10
+    tty: true
+    stdin_open: true
+
+  # ─── WEB NODE 1 (Ubuntu 22.04) ───────────────────────────
+  # Simulates a web/app server
+  web-node-1:
+    build:
+      context: .
+      dockerfile: dockerfiles/managed-node-ubuntu.Dockerfile
+    container_name: web-node-1
+    hostname: web-node-1
+    networks:
+      ansible-lab:
+        ipv4_address: 172.20.0.11
+    tty: true
+
+  # ─── WEB NODE 2 (Ubuntu 22.04) ───────────────────────────
+  # Second web/app server for load balancing exercises
+  web-node-2:
+    build:
+      context: .
+      dockerfile: dockerfiles/managed-node-ubuntu.Dockerfile
+    container_name: web-node-2
+    hostname: web-node-2
+    networks:
+      ansible-lab:
+        ipv4_address: 172.20.0.12
+    tty: true
+
+  # ─── DB NODE 1 (CentOS Stream 9) ─────────────────────────
+  # Simulates a database server (different OS for multi-OS practice)
+  db-node-1:
+    build:
+      context: .
+      dockerfile: dockerfiles/managed-node-centos.Dockerfile
+    container_name: db-node-1
+    hostname: db-node-1
+    networks:
+      ansible-lab:
+        ipv4_address: 172.20.0.13
+    tty: true
+
+networks:
+  ansible-lab:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/24

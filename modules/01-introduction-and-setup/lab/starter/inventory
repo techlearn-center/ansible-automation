@@ -1,0 +1,10 @@
+# TODO: Add your managed nodes here
+# Format:
+# [group_name]
+# hostname_or_ip
+
+[webservers]
+# Add web server hostnames here
+
+[databases]
+# Add database server hostnames here

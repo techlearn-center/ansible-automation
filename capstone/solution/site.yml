@@ -1,0 +1,28 @@
+---
+- name: Deploy PostgreSQL Database
+  hosts: databases
+  become: yes
+  vars_files:
+    - secrets.yml
+  roles:
+    - role: postgresql
+      vars:
+        postgresql_version: "15"
+        postgresql_db_name: "{{ db_name }}"
+        postgresql_db_user: "{{ db_user }}"
+        postgresql_db_password: "{{ db_password }}"
+
+- name: Deploy Web Application
+  hosts: webservers
+  become: yes
+  vars_files:
+    - secrets.yml
+  roles:
+    - role: nginx
+    - role: flask_app
+      vars:
+        app_port: 5000
+        db_host: "db-node-1"
+        db_name: "{{ db_name }}"
+        db_user: "{{ db_user }}"
+        db_password: "{{ db_password }}"

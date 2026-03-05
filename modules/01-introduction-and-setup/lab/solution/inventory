@@ -1,0 +1,9 @@
+[webservers]
+web-node-1
+web-node-2
+
+[databases]
+db-node-1
+
+[all:vars]
+ansible_user=ansible

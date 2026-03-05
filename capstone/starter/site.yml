@@ -1,0 +1,15 @@
+---
+# TODO: Complete this playbook to deploy the full stack
+# Hint: You'll need separate plays for webservers and databases
+
+- name: Deploy Database
+  hosts: databases
+  become: yes
+  roles: []
+    # TODO: Add your postgresql role here
+
+- name: Deploy Web Application
+  hosts: webservers
+  become: yes
+  roles: []
+    # TODO: Add your nginx and flask_app roles here

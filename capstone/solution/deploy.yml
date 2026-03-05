@@ -1,0 +1,68 @@
+---
+- name: Rolling Update - Web Application
+  hosts: webservers
+  become: yes
+  serial: 1
+  max_fail_percentage: 0
+
+  pre_tasks:
+    - name: Disable in load balancer
+      debug:
+        msg: "Removing {{ inventory_hostname }} from upstream"
+
+    - name: Wait for connections to drain
+      wait_for:
+        timeout: 5
+
+  tasks:
+    - name: Backup current version
+      copy:
+        src: /opt/flask_app/app.py
+        dest: /opt/flask_app/app.py.bak
+        remote_src: yes
+      ignore_errors: yes
+
+    - name: Deploy new application code
+      block:
+        - name: Update application
+          copy:
+            src: files/app.py
+            dest: /opt/flask_app/app.py
+            mode: '0644'
+          notify: Restart Flask
+
+        - name: Run database migrations
+          command: echo "Running migrations..."
+          changed_when: false
+
+        - name: Health check after deploy
+          uri:
+            url: "http://localhost:5000/health"
+            status_code: 200
+          register: health
+          retries: 5
+          delay: 3
+          until: health.status == 200
+
+      rescue:
+        - name: Rollback application
+          copy:
+            src: /opt/flask_app/app.py.bak
+            dest: /opt/flask_app/app.py
+            remote_src: yes
+          notify: Restart Flask
+
+        - name: Fail the deployment
+          fail:
+            msg: "Deployment failed on {{ inventory_hostname }}"
+
+  post_tasks:
+    - name: Re-enable in load balancer
+      debug:
+        msg: "Adding {{ inventory_hostname }} back to upstream"
+
+  handlers:
+    - name: Restart Flask
+      service:
+        name: flask_app
+        state: restarted
